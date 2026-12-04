@@ -16,6 +16,9 @@
 package io.micronaut.openapi.visitor;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.micronaut.context.env.PropertiesPropertySourceLoader;
+import io.micronaut.context.env.PropertySourceLoader;
+import io.micronaut.context.env.yaml.YamlPropertySourceLoader;
 import io.micronaut.context.exceptions.ConfigurationException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -1477,6 +1480,7 @@ public final class ConfigUtils {
                     }
                     return annotationProcessingConfigLocations;
                 }
+
                 return ApplicationContextConfiguration.super.getOverrideConfigLocations();
             }
 
@@ -1484,6 +1488,12 @@ public final class ConfigUtils {
             @NonNull
             public List<String> getEnvironments() {
                 return getActiveEnvs(context);
+            }
+
+            @Override
+            public boolean isPropertySourceLoaderAllowed(@NonNull PropertySourceLoader loader) {
+                return loader instanceof YamlPropertySourceLoader
+                    || loader instanceof PropertiesPropertySourceLoader;
             }
         };
 
