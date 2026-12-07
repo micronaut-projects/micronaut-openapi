@@ -516,6 +516,24 @@ class JavaMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
     }
 
     @Test
+    void testEnumWithDefault() {
+        var codegen = new JavaMicronautClientCodegen();
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml");
+        String path = outputPath + "src/main/java/org/openapitools/";
+
+        assertFileContains(path + "model/Shift.java",
+            "private MaxHours maxHours = MaxHours.NUMBER_48;",
+            "private LongHours longHours = LongHours.NUMBER_48;",
+            "private NamedHours namedHours = NamedHours.H48;",
+            "private UnknownHours unknownHours;",
+            "private ShiftBreakMinutes breakMinutes = ShiftBreakMinutes.NUMBER_30;",
+            "private ShiftStatus status = ShiftStatus.CLOSED_SHIFT;",
+            "private ShiftKind kind = ShiftKind.NIGHT;",
+            "allowedHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38, MaxHours.NUMBER_48));",
+            "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));");
+    }
+
+    @Test
     void testUuidWithModelNameSuffix() {
         var codegen = new JavaMicronautClientCodegen();
         codegen.setModelNameSuffix("Dto");

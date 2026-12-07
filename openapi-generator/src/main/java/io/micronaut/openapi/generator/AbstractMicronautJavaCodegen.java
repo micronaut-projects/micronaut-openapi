@@ -1031,7 +1031,7 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                 schema).getLeft();
         }
         if (schema != null && ModelUtils.isEnumSchema(schema)) {
-            var enumVarName = toEnumVarName(property.defaultValue, property.dataType);
+            var enumVarName = getEnumVarName(schema, property.defaultValue);
             if (enumVarName != null) {
                 defaultValueInit = property.dataType + "." + enumVarName;
             } else {
@@ -1047,6 +1047,34 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
         }
 
         return property;
+    }
+
+    /**
+     * Returns the name of the enum constant for the default value, or null if the value is not in the enum. The names
+     * are built from the enum schema like the constants of the enum class, because the type of the property or of its
+     * items is the enum class name, not the type of the enum values.
+     */
+    private String getEnumVarName(Schema enumSchema, String value) {
+        if (value == null) {
+            return null;
+        }
+        List<Object> values = enumSchema.getEnum();
+        var dataType = getSchemaType(enumSchema);
+        var enumVars = buildEnumVars(values, dataType);
+        postProcessEnumVars(enumVars);
+        updateEnumVarsWithExtensions(enumVars, enumSchema.getExtensions(), dataType);
+        // buildEnumVars skips null values
+        var index = values.stream().filter(Objects::nonNull).map(String::valueOf).toList().indexOf(value);
+        if (index >= 0) {
+            return (String) enumVars.get(index).get("name");
+        }
+        // keep a default that names a constant but differs from its enum value in case or punctuation
+        var enumVarName = toEnumVarName(value, dataType);
+        if (enumVars.stream().anyMatch(enumVar -> enumVarName.equals(enumVar.get("name")))) {
+            return enumVarName;
+        }
+        once(log).warn("Ignoring default value '%s', because it is not one of the enum values %s".formatted(value, values));
+        return null;
     }
 
     @Override
@@ -1265,12 +1293,11 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                 String defaultValueInit;
 
                 if (itemsIsEnumOrRef) { // inline or ref enum
+                    var itemsSchema = ModelUtils.getReferencedSchema(openAPI, unaliasSchema(ModelUtils.getSchemaItems(schema)));
                     var defaultValues = new ArrayList<String>();
                     for (String value : values) {
-                        var enumVarName = toEnumVarName(value, itemsDataType);
-                        if (enumVarName == null) {
-                            defaultValues.add(null);
-                        } else {
+                        var enumVarName = getEnumVarName(itemsSchema, value);
+                        if (enumVarName != null) {
                             defaultValues.add(itemsDatatypeWithEnum + "." + enumVarName);
                         }
                     }

@@ -1,0 +1,114 @@
+openapi: 3.0.3
+info:
+  title: Enum default
+  version: 1.0.0
+paths:
+  /shifts:
+    get:
+      operationId: getShift
+      parameters:
+        - name: maxHours
+          in: query
+          schema:
+            $ref: '#/components/schemas/MaxHours'
+        - name: unknownHours
+          in: query
+          schema:
+            $ref: '#/components/schemas/UnknownHours'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shift'
+components:
+  schemas:
+    MaxHours:
+      type: integer
+      enum:
+        - 38
+        - 39
+        - 48
+      default: 48
+    LongHours:
+      type: integer
+      format: int64
+      enum:
+        - 38
+        - 39
+        - 48
+      default: 48
+    NamedHours:
+      type: integer
+      enum:
+        - 38
+        - 39
+        - 48
+      default: 48
+      x-enum-varnames:
+        - H38
+        - H39
+        - H48
+    UnknownHours:
+      type: integer
+      enum:
+        - 38
+        - 39
+      default: 48
+    ShiftStatus:
+      type: string
+      enum:
+        - open
+        - closed
+      default: closed
+      x-enum-varnames:
+        - OPEN_SHIFT
+        - CLOSED_SHIFT
+    ShiftKind:
+      type: string
+      enum:
+        - Day
+        - Night
+      default: night
+    Shift:
+      type: object
+      properties:
+        maxHours:
+          $ref: '#/components/schemas/MaxHours'
+        longHours:
+          $ref: '#/components/schemas/LongHours'
+        namedHours:
+          $ref: '#/components/schemas/NamedHours'
+        unknownHours:
+          $ref: '#/components/schemas/UnknownHours'
+        breakMinutes:
+          type: integer
+          enum:
+            - 15
+            - 30
+          default: 30
+        status:
+          $ref: '#/components/schemas/ShiftStatus'
+        kind:
+          $ref: '#/components/schemas/ShiftKind'
+        allowedHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaxHours'
+          default:
+            - 38
+            - 48
+        allowedUnknownHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnknownHours'
+          default:
+            - 38
+            - 48
+        onlyUnknownHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnknownHours'
+          default:
+            - 48
