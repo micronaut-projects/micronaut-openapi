@@ -1100,19 +1100,25 @@ public final class ConfigUtils {
 
         for (String prop : props.stringPropertyNames()) {
             boolean isPrefix = false;
-            String packageName = null;
+            String propName;
             if (prop.startsWith(MICRONAUT_OPENAPI_SCHEMA_PREFIX)) {
-                packageName = prop.substring(MICRONAUT_OPENAPI_SCHEMA_PREFIX.length() + 1);
+                propName = MICRONAUT_OPENAPI_SCHEMA_PREFIX;
                 isPrefix = true;
             } else if (prop.startsWith(MICRONAUT_OPENAPI_SCHEMA_POSTFIX)) {
-                packageName = prop.substring(MICRONAUT_OPENAPI_SCHEMA_POSTFIX.length() + 1);
+                propName = MICRONAUT_OPENAPI_SCHEMA_POSTFIX;
             } else if (prop.startsWith(MICRONAUT_OPENAPI_SCHEMA_DECORATOR_PREFIX)) {
-                packageName = prop.substring(MICRONAUT_OPENAPI_SCHEMA_DECORATOR_PREFIX.length() + 1);
+                propName = MICRONAUT_OPENAPI_SCHEMA_DECORATOR_PREFIX;
                 isPrefix = true;
             } else if (prop.startsWith(MICRONAUT_OPENAPI_SCHEMA_DECORATOR_POSTFIX)) {
-                packageName = prop.substring(MICRONAUT_OPENAPI_SCHEMA_DECORATOR_POSTFIX.length() + 1);
+                propName = MICRONAUT_OPENAPI_SCHEMA_DECORATOR_POSTFIX;
+            } else {
+                continue;
             }
+            String packageName = prop.length() > propName.length() + 1 && prop.charAt(propName.length()) == '.'
+                ? prop.substring(propName.length() + 1)
+                : null;
             if (StringUtils.isEmpty(packageName)) {
+                warn("Property " + prop + " must end with a package name, for example " + propName + ".com.example.api. Skip it.", context);
                 continue;
             }
             SchemaDecorator schemaDecorator = schemaDecorators.computeIfAbsent(packageName, k -> new SchemaDecorator());
