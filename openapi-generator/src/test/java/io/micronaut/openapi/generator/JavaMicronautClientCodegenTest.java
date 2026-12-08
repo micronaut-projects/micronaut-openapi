@@ -530,7 +530,12 @@ class JavaMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
             "private ShiftStatus status = ShiftStatus.CLOSED_SHIFT;",
             "private ShiftKind kind = ShiftKind.NIGHT;",
             "allowedHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38, MaxHours.NUMBER_48));",
-            "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));");
+            "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));",
+            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, null, ShiftNote.EARLY));",
+            "notNullableHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38));");
+        assertFileContains(path + "api/DefaultApi.java",
+            "@QueryValue(value = \"maxHours\", defaultValue = \"48\") @Nullable MaxHours maxHours,",
+            "@QueryValue(\"unknownHours\") @Nullable UnknownHours unknownHours");
     }
 
     @Test

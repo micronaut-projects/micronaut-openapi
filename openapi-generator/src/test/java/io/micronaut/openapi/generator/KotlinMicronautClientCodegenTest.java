@@ -614,8 +614,8 @@ class KotlinMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
         String path = outputPath + "src/main/kotlin/org/openapitools/";
 
         assertFileContains(path + "api/DefaultApi.kt",
-            "maxHours: MaxHours? = MaxHours.NUMBER_48,",
-            "unknownHours: UnknownHours? = null,");
+            "@QueryValue(\"maxHours\", defaultValue = \"48\") @Nullable maxHours: MaxHours? = MaxHours.NUMBER_48,",
+            "@QueryValue(\"unknownHours\") @Nullable unknownHours: UnknownHours? = null,");
         assertFileContains(path + "model/Shift.kt",
             "var maxHours: MaxHours? = MaxHours.NUMBER_48,",
             "var longHours: LongHours? = LongHours.NUMBER_48,",
@@ -626,7 +626,9 @@ class KotlinMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
             "var kind: ShiftKind? = ShiftKind.NIGHT,",
             "var allowedHours: List<MaxHours>? = arrayListOf(MaxHours.NUMBER_38,MaxHours.NUMBER_48),",
             "var allowedUnknownHours: List<UnknownHours>? = arrayListOf(UnknownHours.NUMBER_38),",
-            "var onlyUnknownHours: List<UnknownHours>? = null,");
+            "var onlyUnknownHours: List<UnknownHours>? = null,",
+            "var notes: List<ShiftNote?>? = arrayListOf(ShiftNote.LATE,null,ShiftNote.EARLY),",
+            "var notNullableHours: List<MaxHours>? = arrayListOf(MaxHours.NUMBER_38),");
     }
 
     @Test

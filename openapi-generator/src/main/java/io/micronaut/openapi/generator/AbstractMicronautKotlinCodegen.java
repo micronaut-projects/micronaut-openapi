@@ -88,6 +88,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -2035,6 +2036,8 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
                 defaultValueInit = parameter.dataType + "." + enumVarName;
             } else {
                 defaultValueInit = null;
+                // parameter annotations write the raw default
+                parameter.defaultValue = null;
             }
         }
         if (defaultValueInit == null && !parameter.required) {
@@ -2136,26 +2139,34 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
      * items is the enum class name, not the type of the enum values.
      */
     private String getEnumVarName(Schema enumSchema, String value) {
-        if (value == null) {
-            return null;
-        }
+        return value == null ? null : enumVarNameLookup(enumSchema).apply(value);
+    }
+
+    /**
+     * Returns a function that gives the name of the enum constant for a default value, like {@link #getEnumVarName},
+     * so that an array default builds the names once.
+     */
+    private Function<String, String> enumVarNameLookup(Schema enumSchema) {
         List<Object> values = enumSchema.getEnum();
         var dataType = getSchemaType(enumSchema);
         var enumVars = buildEnumVars(values, dataType);
         postProcessEnumVars(enumVars);
         updateEnumVarsWithExtensions(enumVars, enumSchema.getExtensions(), dataType);
         // buildEnumVars skips null values
-        var index = values.stream().filter(Objects::nonNull).map(String::valueOf).toList().indexOf(value);
-        if (index >= 0) {
-            return (String) enumVars.get(index).get("name");
-        }
-        // keep a default that names a constant but differs from its enum value in case or punctuation
-        var enumVarName = toEnumVarName(value, dataType);
-        if (enumVars.stream().anyMatch(enumVar -> enumVarName.equals(enumVar.get("name")))) {
-            return enumVarName;
-        }
-        once(log).warn("Ignoring default value '%s', because it is not one of the enum values %s".formatted(value, values));
-        return null;
+        var enumValues = values.stream().filter(Objects::nonNull).map(String::valueOf).toList();
+        return value -> {
+            var index = enumValues.indexOf(value);
+            if (index >= 0) {
+                return (String) enumVars.get(index).get("name");
+            }
+            // keep a default that names a constant but differs from its enum value in case or punctuation
+            var enumVarName = toEnumVarName(value, dataType);
+            if (enumVars.stream().anyMatch(enumVar -> enumVarName.equals(enumVar.get("name")))) {
+                return enumVarName;
+            }
+            once(log).warn("Ignoring default value '%s', because it is not one of the enum values %s".formatted(value, values));
+            return null;
+        };
     }
 
     @Override
@@ -3459,12 +3470,21 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
             var defaultContent = new StringBuilder();
             var defaultContentInit = new StringBuilder();
             Schema<?> itemsSchema = ModelUtils.getSchemaItems(schema);
+            Schema<?> enumSchema = itemsIsEnumOrRef ? ModelUtils.getReferencedSchema(openAPI, unaliasSchema(itemsSchema)) : null;
+            var enumVarNames = itemsIsEnumOrRef ? enumVarNameLookup(enumSchema) : null;
             defaultArrayNode.elements().forEachRemaining((element) -> {
                 String defaultValue = element.asText();
                 if (defaultValue != null) {
-                    if (itemsIsEnumOrRef) {
+                    if (itemsIsEnumOrRef && element.isNull()) {
+                        if (ModelUtils.isNullable(enumSchema) && enumSchema.getEnum().contains(null)) {
+                            defaultContent.append(NULL_STRING).append(",");
+                            defaultContentInit.append(NULL_STRING).append(",");
+                        } else {
+                            once(log).warn("Ignoring default value null, because the enum %s is not nullable or does not list null".formatted(enumSchema.getEnum()));
+                        }
+                    } else if (itemsIsEnumOrRef) {
                         String className = itemsDatatypeWithEnum;
-                        String enumVarName = getEnumVarName(ModelUtils.getReferencedSchema(openAPI, unaliasSchema(itemsSchema)), defaultValue);
+                        String enumVarName = enumVarNames.apply(defaultValue);
                         if (enumVarName != null) {
                             defaultContent.append(className).append(".").append(enumVarName).append(",");
                             defaultContentInit.append(className).append(".").append(enumVarName).append(",");

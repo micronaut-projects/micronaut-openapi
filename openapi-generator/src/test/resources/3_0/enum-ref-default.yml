@@ -71,6 +71,13 @@ components:
         - Day
         - Night
       default: night
+    ShiftNote:
+      type: string
+      nullable: true
+      enum:
+        - Late
+        - Early
+        - null
     Shift:
       type: object
       properties:
@@ -112,3 +119,18 @@ components:
             $ref: '#/components/schemas/UnknownHours'
           default:
             - 48
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftNote'
+          default:
+            - Late
+            - null
+            - Early
+        notNullableHours:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaxHours'
+          default:
+            - 38
+            - null
