@@ -15,12 +15,33 @@ class OpenApiEnvironmentLoaderFilterSpec extends Specification {
     @TempDir
     Path dir
 
+    void 'annotation processing environment rejects a discovered property source loader'() {
+        given:
+        registerLoader(dir, UnexpectedPropertySourceLoader)
+        Files.writeString(dir.resolve('application.properties'), 'loader-filter.fixture=loaded\n')
+        URL[] urls = ([dir.toUri().toURL()] +
+            System.getProperty('micronaut.openapi.test.processor.classpath')
+                .split(File.pathSeparator)
+                .collect { Path.of(it).toUri().toURL() }) as URL[]
+        def isolated = new URLClassLoader(urls, ClassLoader.platformClassLoader)
+        def configUtils = isolated.loadClass(ConfigUtils.name)
+        def contextType = isolated.loadClass('io.micronaut.inject.visitor.VisitorContext')
+
+        when:
+        def environment = configUtils.getMethod('getEnv', contextType).invoke(null, [null] as Object[])
+
+        then:
+        environment.getRequiredProperty('loader-filter.fixture', String) == 'loaded'
+
+        cleanup:
+        environment?.close()
+        isolated?.close()
+    }
+
     void 'OpenAPI loads YAML and properties without running #loader.simpleName'() {
         given:
         def fixture = Files.createDirectory(dir.resolve('fixture'))
-        def service = fixture.resolve('META-INF/services/' + PropertySourceLoader.name)
-        Files.createDirectories(service.parent)
-        Files.writeString(service, loader.name + '\n')
+        registerLoader(fixture, loader)
         Files.writeString(fixture.resolve('application.yml'), 'micronaut.openapi.expand.fixture-title: Loaded from YAML\n')
         Files.writeString(fixture.resolve('application.properties'), 'micronaut.openapi.expand.fixture-version=1.2.3\n')
 
@@ -85,5 +106,11 @@ class OpenApiEnvironmentLoaderFilterSpec extends Specification {
 
         where:
         loader << [UnexpectedPropertySourceLoader, UnexpectedPropertySourceLoader.YamlSubclass]
+    }
+
+    private static void registerLoader(Path fixture, Class<? extends PropertySourceLoader> loader) {
+        def service = fixture.resolve('META-INF/services/' + PropertySourceLoader.name)
+        Files.createDirectories(service.parent)
+        Files.writeString(service, loader.name + '\n')
     }
 }
