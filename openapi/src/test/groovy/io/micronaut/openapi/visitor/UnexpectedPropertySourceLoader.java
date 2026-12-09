@@ -3,6 +3,7 @@ package io.micronaut.openapi.visitor;
 import io.micronaut.context.env.ActiveEnvironment;
 import io.micronaut.context.env.PropertySource;
 import io.micronaut.context.env.PropertySourceLoader;
+import io.micronaut.context.env.yaml.YamlPropertySourceLoader;
 import io.micronaut.core.io.ResourceLoader;
 
 import java.io.InputStream;
@@ -26,5 +27,12 @@ public final class UnexpectedPropertySourceLoader implements PropertySourceLoade
     @Override
     public Map<String, Object> read(String name, InputStream input) {
         throw new AssertionError("OpenAPI should not invoke discovered property source loaders");
+    }
+
+    public static final class YamlSubclass extends YamlPropertySourceLoader {
+        @Override
+        protected void processInput(String name, InputStream input, Map<String, Object> map) {
+            throw new AssertionError("OpenAPI should not invoke discovered YAML loader subclasses");
+        }
     }
 }
