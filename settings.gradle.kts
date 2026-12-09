@@ -12,7 +12,7 @@ dependencyResolutionManagement {
 }
 
 plugins {
-    id("io.micronaut.build.shared.settings") version "8.1.5"
+    id("io.micronaut.build.shared.settings") version "8.2.3"
 }
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
@@ -42,6 +42,7 @@ include(
     "openapi-annotations",
     "openapi-bom",
     "openapi-common",
+    "openapi-jackson",
     "openapi-generator",
     "test-suite-client-generator-java",
     "test-suite-client-generator-kotlin-kapt",
