@@ -88,6 +88,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -2030,9 +2031,13 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
             defaultValueInit = calcDefaultValues(items.datatypeWithEnum, items.dataType, items.getIsEnumOrRef(), parameterSchema).getLeft();
         }
         if (parameterSchema != null && ModelUtils.isEnumSchema(parameterSchema)) {
-            var enumVarName = toEnumVarName(parameter.defaultValue, parameter.dataType);
+            var enumVarName = getEnumVarName(parameterSchema, parameter.defaultValue);
             if (enumVarName != null) {
                 defaultValueInit = parameter.dataType + "." + enumVarName;
+            } else {
+                defaultValueInit = null;
+                // parameter annotations write the raw default
+                parameter.defaultValue = null;
             }
         }
         if (defaultValueInit == null && !parameter.required) {
@@ -2100,9 +2105,13 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
             defaultValueInit = calcDefaultValues(items.datatypeWithEnum, items.dataType, items.getIsEnumOrRef(), schema).getLeft();
         }
         if (schema != null && ModelUtils.isEnumSchema(schema)) {
-            var enumVarName = toEnumVarName(property.defaultValue, property.dataType);
+            var enumVarName = getEnumVarName(schema, property.defaultValue);
             if (enumVarName != null) {
                 defaultValueInit = property.dataType + "." + enumVarName;
+            } else {
+                defaultValueInit = null;
+                // with KSP a default value also makes the property type non-null
+                property.defaultValue = null;
             }
         }
         if (defaultValueInit == null
@@ -2122,6 +2131,42 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
         }
 
         return property;
+    }
+
+    /**
+     * Returns the name of the enum constant for the default value, or null if the value is not in the enum. The names
+     * are built from the enum schema like the constants of the enum class, because the type of the property or of its
+     * items is the enum class name, not the type of the enum values.
+     */
+    private String getEnumVarName(Schema enumSchema, String value) {
+        return value == null ? null : enumVarNameLookup(enumSchema).apply(value);
+    }
+
+    /**
+     * Returns a function that gives the name of the enum constant for a default value, like {@link #getEnumVarName},
+     * so that an array default builds the names once.
+     */
+    private Function<String, String> enumVarNameLookup(Schema enumSchema) {
+        List<Object> values = enumSchema.getEnum();
+        var dataType = getSchemaType(enumSchema);
+        var enumVars = buildEnumVars(values, dataType);
+        postProcessEnumVars(enumVars);
+        updateEnumVarsWithExtensions(enumVars, enumSchema.getExtensions(), dataType);
+        // buildEnumVars skips null values
+        var enumValues = values.stream().filter(Objects::nonNull).map(String::valueOf).toList();
+        return value -> {
+            var index = enumValues.indexOf(value);
+            if (index >= 0) {
+                return (String) enumVars.get(index).get("name");
+            }
+            // keep a default that names a constant but differs from its enum value in case or punctuation
+            var enumVarName = toEnumVarName(value, dataType);
+            if (enumVars.stream().anyMatch(enumVar -> enumVarName.equals(enumVar.get("name")))) {
+                return enumVarName;
+            }
+            once(log).warn("Ignoring default value '%s', because it is not one of the enum values %s".formatted(value, values));
+            return null;
+        };
     }
 
     @Override
@@ -3425,18 +3470,24 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
             var defaultContent = new StringBuilder();
             var defaultContentInit = new StringBuilder();
             Schema<?> itemsSchema = ModelUtils.getSchemaItems(schema);
+            Schema<?> enumSchema = itemsIsEnumOrRef ? ModelUtils.getReferencedSchema(openAPI, unaliasSchema(itemsSchema)) : null;
+            var enumVarNames = itemsIsEnumOrRef ? enumVarNameLookup(enumSchema) : null;
             defaultArrayNode.elements().forEachRemaining((element) -> {
                 String defaultValue = element.asText();
                 if (defaultValue != null) {
-                    if (itemsIsEnumOrRef) {
+                    if (itemsIsEnumOrRef && element.isNull()) {
+                        if (ModelUtils.isNullable(enumSchema) && enumSchema.getEnum().contains(null)) {
+                            defaultContent.append(NULL_STRING).append(",");
+                            defaultContentInit.append(NULL_STRING).append(",");
+                        } else {
+                            once(log).warn("Ignoring default value null, because the enum %s is not nullable or does not list null".formatted(enumSchema.getEnum()));
+                        }
+                    } else if (itemsIsEnumOrRef) {
                         String className = itemsDatatypeWithEnum;
-                        String enumVarName = toEnumVarName(defaultValue, itemsDataType);
+                        String enumVarName = enumVarNames.apply(defaultValue);
                         if (enumVarName != null) {
                             defaultContent.append(className).append(".").append(enumVarName).append(",");
                             defaultContentInit.append(className).append(".").append(enumVarName).append(",");
-                        } else {
-                            defaultContent.append(NULL_STRING).append(",");
-                            defaultContentInit.append(NULL_STRING).append(",");
                         }
                     } else {
                         itemsSchema.setDefault(defaultValue);
@@ -3453,6 +3504,9 @@ public abstract class AbstractMicronautKotlinCodegen<T extends GeneratorOptionsB
                     }
                 }
             });
+            if (defaultContent.isEmpty()) {
+                return Pair.of(null, null);
+            }
             defaultContent.deleteCharAt(defaultContent.length() - 1); // remove trailing comma
             defaultContentInit.deleteCharAt(defaultContentInit.length() - 1); // remove trailing comma
             return Pair.of(arrInstantiationType + "Of(" + defaultContentInit + ")", defaultContent.toString());

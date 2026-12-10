@@ -79,6 +79,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static io.micronaut.openapi.generator.Extension.EXT_ANNOTATIONS_CLASS;
@@ -973,6 +974,10 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
         }
         if (parameterSchema != null && ModelUtils.isEnumSchema(parameterSchema)) {
             defaultValueInit = parameter.dataType + ".fromValue(" + defaultValueInit + ")";
+            // clear the annotation default; parameter.defaultValue has escaped quotes, so look up the schema default
+            if (getEnumVarName(parameterSchema, Objects.toString(parameterSchema.getDefault(), null)) == null) {
+                parameter.defaultValue = null;
+            }
         }
         if (defaultValueInit != null) {
             parameter.vendorExtensions.put("defaultValueInit", defaultValueInit);
@@ -1031,7 +1036,7 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                 schema).getLeft();
         }
         if (schema != null && ModelUtils.isEnumSchema(schema)) {
-            var enumVarName = toEnumVarName(property.defaultValue, property.dataType);
+            var enumVarName = getEnumVarName(schema, property.defaultValue);
             if (enumVarName != null) {
                 defaultValueInit = property.dataType + "." + enumVarName;
             } else {
@@ -1047,6 +1052,42 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
         }
 
         return property;
+    }
+
+    /**
+     * Returns the name of the enum constant for the default value, or null if the value is not in the enum. The names
+     * are built from the enum schema like the constants of the enum class, because the type of the property or of its
+     * items is the enum class name, not the type of the enum values.
+     */
+    private String getEnumVarName(Schema enumSchema, String value) {
+        return value == null ? null : enumVarNameLookup(enumSchema).apply(value);
+    }
+
+    /**
+     * Returns a function that gives the name of the enum constant for a default value, like {@link #getEnumVarName},
+     * so that an array default builds the names once.
+     */
+    private Function<String, String> enumVarNameLookup(Schema enumSchema) {
+        List<Object> values = enumSchema.getEnum();
+        var dataType = getSchemaType(enumSchema);
+        var enumVars = buildEnumVars(values, dataType);
+        postProcessEnumVars(enumVars);
+        updateEnumVarsWithExtensions(enumVars, enumSchema.getExtensions(), dataType);
+        // buildEnumVars skips null values
+        var enumValues = values.stream().filter(Objects::nonNull).map(String::valueOf).toList();
+        return value -> {
+            var index = enumValues.indexOf(value);
+            if (index >= 0) {
+                return (String) enumVars.get(index).get("name");
+            }
+            // keep a default that names a constant but differs from its enum value in case or punctuation
+            var enumVarName = toEnumVarName(value, dataType);
+            if (enumVars.stream().anyMatch(enumVar -> enumVarName.equals(enumVar.get("name")))) {
+                return enumVarName;
+            }
+            once(log).warn("Ignoring default value '%s', because it is not one of the enum values %s".formatted(value, values));
+            return null;
+        };
     }
 
     @Override
@@ -1253,10 +1294,10 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                         return getDefaultCollectionType(schema);
                     }
                     List<String> finalValues = values;
-                    arrayNodeDefault.elements().forEachRemaining((element) -> finalValues.add(element.asText()));
+                    arrayNodeDefault.elements().forEachRemaining((element) -> finalValues.add(element.isNull() ? null : element.asText()));
                 } else if (schema.getDefault() instanceof Collection<?> defCollection) {
                     List<String> finalValues = values;
-                    defCollection.forEach((element) -> finalValues.add(String.valueOf(element)));
+                    defCollection.forEach((element) -> finalValues.add(Objects.toString(element, null)));
                 } else { // single value
                     values = Collections.singletonList(String.valueOf(schema.getDefault()));
                 }
@@ -1265,17 +1306,27 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                 String defaultValueInit;
 
                 if (itemsIsEnumOrRef) { // inline or ref enum
+                    var itemsSchema = ModelUtils.getReferencedSchema(openAPI, unaliasSchema(ModelUtils.getSchemaItems(schema)));
+                    var enumVarNames = enumVarNameLookup(itemsSchema);
                     var defaultValues = new ArrayList<String>();
                     for (String value : values) {
-                        var enumVarName = toEnumVarName(value, itemsDataType);
-                        if (enumVarName == null) {
-                            defaultValues.add(null);
-                        } else {
+                        if (value == null) {
+                            if (ModelUtils.isNullable(itemsSchema) && itemsSchema.getEnum().contains(null)) {
+                                defaultValues.add(NULL_STRING);
+                            } else {
+                                once(log).warn("Ignoring default value null, because the enum %s is not nullable or does not list null".formatted(itemsSchema.getEnum()));
+                            }
+                            continue;
+                        }
+                        var enumVarName = enumVarNames.apply(value);
+                        if (enumVarName != null) {
                             defaultValues.add(itemsDatatypeWithEnum + "." + enumVarName);
                         }
                     }
                     defaultValue = StringUtils.join(defaultValues, ", ");
                 } else if (!values.isEmpty()) {
+                    // other item types write a null item as the text null
+                    values = values.stream().map(String::valueOf).toList();
                     if (itemsIsString) { // array item is string
                         defaultValue = String.format(Locale.ROOT, "\"%s\"", StringUtils.join(values, "\", \""));
                         defaultValueInit = defaultValue;
