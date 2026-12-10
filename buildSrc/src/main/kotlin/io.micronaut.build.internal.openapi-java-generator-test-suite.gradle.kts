@@ -8,10 +8,6 @@ plugins {
     id("io.micronaut.minimal.application")
 }
 
-repositories {
-    mavenCentral()
-}
-
 val libs = versionCatalogs.named("libs")
 
 val openapiGenerator = configurations.create("openapiGenerator") {
