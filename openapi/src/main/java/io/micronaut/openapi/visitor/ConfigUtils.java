@@ -22,6 +22,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.PropertyNamingStrategies;
 import io.micronaut.context.ApplicationContextConfiguration;
 import io.micronaut.context.env.Environment;
+import io.micronaut.context.env.PropertySourceLoader;
 import io.micronaut.core.annotation.Internal;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -1477,6 +1478,7 @@ public final class ConfigUtils {
                     }
                     return annotationProcessingConfigLocations;
                 }
+
                 return ApplicationContextConfiguration.super.getOverrideConfigLocations();
             }
 
@@ -1484,6 +1486,12 @@ public final class ConfigUtils {
             @NonNull
             public List<String> getEnvironments() {
                 return getActiveEnvs(context);
+            }
+
+            @Override
+            public boolean isPropertySourceLoaderAllowed(@NonNull PropertySourceLoader loader) {
+                // Core keeps its built-in loaders without consulting this filter.
+                return false;
             }
         };
 
