@@ -132,4 +132,52 @@ class MyBean {}
         System.clearProperty(OpenApiConfigProperty.MICRONAUT_CONFIG_FILE_LOCATIONS)
         System.clearProperty(Environment.ENVIRONMENTS_PROPERTY)
     }
+
+    void "test schema decorator properties without a package are ignored"() {
+        given:
+        System.setProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_PREFIX, "Pre")
+        System.setProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_POSTFIX, "Dto")
+        System.setProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_DECORATOR_PREFIX, "Pre")
+        System.setProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_DECORATOR_POSTFIX, "Dto")
+
+        when:
+        buildBeanDefinition('test.MyBean', '''
+package test;
+
+import io.micronaut.http.annotation.Controller;
+import io.micronaut.http.annotation.Get;
+
+@Controller
+class OpenApiController {
+
+    @Get("/v0")
+    public MyDto getV0() {
+        return null;
+    }
+}
+
+class MyDto {
+
+    public String field;
+}
+
+@jakarta.inject.Singleton
+class MyBean {}
+''')
+        then:
+        Utils.testReference != null
+
+        when:
+        OpenAPI openAPI = Utils.testReference
+
+        then:
+        openAPI.components.schemas.MyDto
+        openAPI.paths."/v0".get.responses['200'].content."application/json".schema.$ref == '#/components/schemas/MyDto'
+
+        cleanup:
+        System.clearProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_PREFIX)
+        System.clearProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_POSTFIX)
+        System.clearProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_DECORATOR_PREFIX)
+        System.clearProperty(OpenApiConfigProperty.MICRONAUT_OPENAPI_SCHEMA_DECORATOR_POSTFIX)
+    }
 }
