@@ -281,7 +281,7 @@
         <h1>OpenAPI/Swagger Support</h1>
         <p></p>
         <p>Configuration to integrate Micronaut and OpenAPI/Swagger</p>
-        <p><strong>Version:</strong> 7.3.2 </p>
+        <p><strong>Version:</strong> 7.3.3 </p>
     </div>
     
 <h1 id="introduction"><a class="anchor" href="#introduction"></a>1 Introduction</h1>
@@ -987,7 +987,9 @@ strategy = "KEBAB_CASE"</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Also, you can use properties from <code>application.yml</code> file for placeholders.</p>
+<p>You can use properties from <code>application.yml</code> or <code>application.properties</code> for placeholders.
+OpenAPI skips custom <code>PropertySourceLoader</code> implementations during annotation processing.
+If a custom loader supplies a placeholder value at runtime, put the value OpenAPI should use at compile time in one of these files.</p>
 </div>
 <div class="openblock">
 <div class="title">application.yml Sample properties for placeholders</div>
@@ -1269,7 +1271,7 @@ build = [
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><strong>micronaut.openapi.target.file</strong></code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">System property that enables setting the target file to write to.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Default: <code>META-INF/swagger/${applicationName}-$7.3.2.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default: <code>META-INF/swagger/${applicationName}-$7.3.3.yml</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code><strong>micronaut.openapi.views.dest.dir</strong></code></p></td>
@@ -1580,7 +1582,7 @@ micronaut:<br>
 &#160;&#160;&#160;&#160;group:<br>
 &#160;&#160;&#160;&#160;&#160;&#160;my-group1:<br>
 &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;title: Title 1<br>
-&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;filename: swagger-${group}-${apiVersion}-$7.3.2.yml<br>
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;filename: swagger-${group}-${apiVersion}-$7.3.3.yml<br>
 &#160;&#160;&#160;&#160;&#160;&#160;my-group2:<br>
 &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;title: Title 2<br></p></td>
 <td class="tableblock halign-left valign-top"></td>
