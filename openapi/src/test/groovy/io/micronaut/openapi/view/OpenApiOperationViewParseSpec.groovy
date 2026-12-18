@@ -154,6 +154,11 @@ class OpenApiOperationViewParseSpec extends Specification {
         thrown(IllegalArgumentException)
     }
 
+    void "test parse OpenApiView specification, rapidoc font-size is ignored when scale is set"() {
+        expect: "an unknown font-size does not fail when scale makes it irrelevant"
+        RapidocConfig.withCurrentNames(["rapidoc.scale": "sm", "rapidoc.font-size": "larg"]) == ["rapidoc.scale": "sm"]
+    }
+
     void "test parse OpenApiView specification, rapidoc theme other than light or dark is the palette"() {
         expect:
         RapidocConfig.withCurrentNames(["rapidoc.theme": "jade"]) == ["rapidoc.theme": "jade"]

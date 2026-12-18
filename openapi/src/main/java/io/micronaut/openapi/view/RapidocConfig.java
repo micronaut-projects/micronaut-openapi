@@ -362,8 +362,9 @@ public final class RapidocConfig extends AbstractViewConfig {
             result.putIfAbsent(RAPIDOC_PREFIX + "color-scheme", theme.trim());
         }
         String fontSize = result.remove(fontSizeKey);
-        if (fontSize != null) {
-            result.putIfAbsent(RAPIDOC_PREFIX + "scale", scaleForFontSize(fontSize));
+        String scaleKey = RAPIDOC_PREFIX + "scale";
+        if (fontSize != null && !result.containsKey(scaleKey)) {
+            result.put(scaleKey, scaleForFontSize(fontSize));
         }
         return result;
     }
