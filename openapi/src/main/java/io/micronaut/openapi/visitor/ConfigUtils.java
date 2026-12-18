@@ -20,6 +20,7 @@ import io.micronaut.context.exceptions.ConfigurationException;
 import io.micronaut.core.type.Argument;
 import io.micronaut.context.ApplicationContextConfiguration;
 import io.micronaut.context.env.Environment;
+import io.micronaut.context.env.PropertySourceLoader;
 import io.micronaut.core.annotation.Internal;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -1404,6 +1405,11 @@ public final class ConfigUtils {
 
         var configuration = new ApplicationContextConfiguration() {
             @Override
+            public boolean isEnvironmentLoggingEnabled() {
+                return false;
+            }
+
+            @Override
             public @NonNull Optional<MutableConversionService> getConversionService() {
                 var conversionService = new DefaultMutableConversionService();
                 conversionService.addConverter(Map.class, InterceptUrlMapPattern.class, new InterceptUrlMapConverter(conversionService));
@@ -1459,6 +1465,7 @@ public final class ConfigUtils {
                     }
                     return annotationProcessingConfigLocations;
                 }
+
                 return ApplicationContextConfiguration.super.getOverrideConfigLocations();
             }
 
@@ -1466,6 +1473,12 @@ public final class ConfigUtils {
             @NonNull
             public List<String> getEnvironments() {
                 return getActiveEnvs(context);
+            }
+
+            @Override
+            public boolean isPropertySourceLoaderAllowed(@NonNull PropertySourceLoader loader) {
+                // Core keeps its built-in loaders without consulting this filter.
+                return false;
             }
         };
 

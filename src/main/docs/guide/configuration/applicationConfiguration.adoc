@@ -12,7 +12,9 @@ micronaut:
         strategy: KEBAB_CASE
 ----
 
-Also, you can use properties from `application.yml` file for placeholders.
+You can use properties from `application.yml` or `application.properties` for placeholders.
+OpenAPI skips custom `PropertySourceLoader` implementations during annotation processing.
+If a custom loader supplies a placeholder value at runtime, put the value OpenAPI should use at compile time in one of these files.
 
 .application.yml Sample properties for placeholders
 [configuration]
