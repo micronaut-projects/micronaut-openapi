@@ -96,8 +96,45 @@ class OpenApiOperationViewParseSpec extends Specification {
         cfg.rapidocConfig != null
         cfg.rapidocConfig.jsUrl == "version123"
         cfg.rapidocConfig.specUrl == "/my/spec/file.yml"
-        cfg.rapidocConfig.options['theme'] == RapidocConfig.Theme.LIGHT
+        cfg.rapidocConfig.options['color-scheme'] == RapidocConfig.ColorScheme.LIGHT
+        !cfg.rapidocConfig.options.containsKey('theme')
         cfg.rapidocConfig.options['layout'] == RapidocConfig.Layout.ROW
+    }
+
+    void "test parse OpenApiView specification, rapidoc color-scheme, theme, scale and radius"() {
+        given:
+        String spec = "rapidoc.enabled=true,rapidoc.color-scheme=system,rapidoc.theme=cobalt,rapidoc.scale=lg,rapidoc.radius=none"
+        OpenApiViewConfig cfg = OpenApiViewConfig.fromSpecification(spec, null, new Properties(), null)
+
+        expect:
+        cfg.rapidocConfig.options['color-scheme'] == RapidocConfig.ColorScheme.SYSTEM
+        cfg.rapidocConfig.options['theme'] == "cobalt"
+        cfg.rapidocConfig.options['scale'] == RapidocConfig.Scale.LG
+        cfg.rapidocConfig.options['radius'] == RapidocConfig.Radius.NONE
+    }
+
+    void "test parse OpenApiView specification, rapidoc defaults to the dark color-scheme"() {
+        given:
+        String spec = "rapidoc.enabled=true"
+        OpenApiViewConfig cfg = OpenApiViewConfig.fromSpecification(spec, null, new Properties(), null)
+
+        expect:
+        cfg.rapidocConfig.options['color-scheme'] == RapidocConfig.ColorScheme.DARK
+        !cfg.rapidocConfig.options.containsKey('theme')
+    }
+
+    void "test parse OpenApiView specification, rapidoc options from before RapiDoc 15"() {
+        given:
+        String spec = "rapidoc.enabled=true,rapidoc.theme=dark,rapidoc.font-size=largest,rapidoc.bg-color=#fff,rapidoc.nav-item-spacing=compact"
+        OpenApiViewConfig cfg = OpenApiViewConfig.fromSpecification(spec, null, new Properties(), null)
+
+        expect:
+        cfg.rapidocConfig.options['color-scheme'] == RapidocConfig.ColorScheme.DARK
+        cfg.rapidocConfig.options['scale'] == RapidocConfig.Scale.LG
+        !cfg.rapidocConfig.options.containsKey('theme')
+        !cfg.rapidocConfig.options.containsKey('font-size')
+        !cfg.rapidocConfig.options.containsKey('bg-color')
+        !cfg.rapidocConfig.options.containsKey('nav-item-spacing')
     }
 
     void "test parse OpenApiView specification, swagger-ui enabled"() {
