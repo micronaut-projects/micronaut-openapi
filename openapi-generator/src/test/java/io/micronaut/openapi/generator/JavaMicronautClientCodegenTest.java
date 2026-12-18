@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -531,11 +532,22 @@ class JavaMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
             "private ShiftKind kind = ShiftKind.NIGHT;",
             "allowedHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38, MaxHours.NUMBER_48));",
             "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));",
-            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, null, ShiftNote.EARLY));",
+            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, (ShiftNote) null, ShiftNote.EARLY));",
             "notNullableHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38));");
         assertFileContains(path + "api/DefaultApi.java",
             "@QueryValue(value = \"maxHours\", defaultValue = \"48\") @Nullable MaxHours maxHours,",
             "@QueryValue(\"unknownHours\") @Nullable UnknownHours unknownHours");
+    }
+
+    @Test
+    void testEnumWithNullDefault() throws Exception {
+        var codegen = new JavaMicronautClientCodegen();
+        codegen.setNoArgsConstructor(true);
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml", false);
+
+        var shiftNotesClass = assertFilesCompile(outputPath).getClassLoader().loadClass("org.openapitools.model.ShiftNotes");
+        var shiftNotes = shiftNotesClass.getConstructor().newInstance();
+        assertEquals(Collections.singletonList(null), shiftNotesClass.getMethod("getNotes").invoke(shiftNotes));
     }
 
     @Test

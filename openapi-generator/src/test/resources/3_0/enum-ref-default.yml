@@ -134,3 +134,14 @@ components:
           default:
             - 38
             - null
+    ShiftNotes:
+      type: object
+      required:
+        - notes
+      properties:
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftNote'
+          default:
+            - null

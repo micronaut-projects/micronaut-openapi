@@ -351,7 +351,7 @@ class JavaMicronautServerCodegenTest extends AbstractMicronautCodegenTest {
             "private ShiftKind kind = ShiftKind.NIGHT;",
             "allowedHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38, MaxHours.NUMBER_48));",
             "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));",
-            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, null, ShiftNote.EARLY));",
+            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, (ShiftNote) null, ShiftNote.EARLY));",
             "notNullableHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38));");
         assertFileContains(path + "api/DefaultApi.java",
             "@QueryValue(value = \"maxHours\", defaultValue = \"48\") @Nullable(inherited = true) MaxHours maxHours,",

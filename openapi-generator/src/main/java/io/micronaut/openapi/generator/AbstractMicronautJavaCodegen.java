@@ -1312,7 +1312,8 @@ public abstract class AbstractMicronautJavaCodegen<T extends GeneratorOptionsBui
                     for (String value : values) {
                         if (value == null) {
                             if (ModelUtils.isNullable(itemsSchema) && itemsSchema.getEnum().contains(null)) {
-                                defaultValues.add(NULL_STRING);
+                                // typed, because Arrays.asList(null) takes null as the varargs array
+                                defaultValues.add("(" + itemsDatatypeWithEnum + ") " + NULL_STRING);
                             } else {
                                 once(log).warn("Ignoring default value null, because the enum %s is not nullable or does not list null".formatted(itemsSchema.getEnum()));
                             }
