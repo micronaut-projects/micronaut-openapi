@@ -4,10 +4,6 @@ plugins {
     id("io.micronaut.build.internal.kotlin-ksp")
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
 
     ksp(mn.micronaut.inject.kotlin)
