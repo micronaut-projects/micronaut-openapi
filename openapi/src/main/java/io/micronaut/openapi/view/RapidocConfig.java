@@ -48,8 +48,8 @@ public final class RapidocConfig extends AbstractViewConfig {
 
     private static final Map<String, Object> DEFAULT_OPTIONS = new HashMap<>();
 
-    // https://rapidocweb.com/api.html
-    private static final Map<String, Function<String, Object>> VALID_OPTIONS = new HashMap<>(61);
+    // https://rapidocui.com/docs/rapidoc/reference/
+    private static final Map<String, Function<String, Object>> VALID_OPTIONS = new HashMap<>(47);
 
     static {
         VALID_OPTIONS.put("style", AbstractViewConfig::asString);
@@ -57,7 +57,6 @@ public final class RapidocConfig extends AbstractViewConfig {
         // General
         VALID_OPTIONS.put("spec-url", AbstractViewConfig::asString);
         VALID_OPTIONS.put("update-route", AbstractViewConfig::asBoolean);
-        VALID_OPTIONS.put("route-prefix", AbstractViewConfig::asString);
         VALID_OPTIONS.put("sort-tags", AbstractViewConfig::asBoolean);
         VALID_OPTIONS.put("sort-endpoints-by", new EnumConverter<>(EndPoint.class));
         VALID_OPTIONS.put("heading-text", AbstractViewConfig::asString);
@@ -66,30 +65,17 @@ public final class RapidocConfig extends AbstractViewConfig {
         VALID_OPTIONS.put("persist-auth", AbstractViewConfig::asBoolean);
 
         // UI Colors and Fonts
-        VALID_OPTIONS.put("theme", new EnumConverter<>(Theme.class));
-        VALID_OPTIONS.put("bg-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("text-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("header-color", AbstractViewConfig::asString);
+        VALID_OPTIONS.put("color-scheme", new EnumConverter<>(ColorScheme.class));
+        VALID_OPTIONS.put("theme", AbstractViewConfig::asString);
+        VALID_OPTIONS.put("scale", new EnumConverter<>(Scale.class));
+        VALID_OPTIONS.put("radius", new EnumConverter<>(Radius.class));
         VALID_OPTIONS.put("primary-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("load-fonts", AbstractViewConfig::asBoolean);
-        VALID_OPTIONS.put("regular-font", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("mono-font", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("font-size", new EnumConverter<>(FontSize.class));
         VALID_OPTIONS.put("css-file", AbstractViewConfig::asString);
         VALID_OPTIONS.put("css-classes", AbstractViewConfig::asString);
 
         // Navigation bar settings (only applicable in read and focused render style)
         VALID_OPTIONS.put("show-method-in-nav-bar", ShowMethodInNavBar::byCode);
         VALID_OPTIONS.put("use-path-in-nav-bar", AbstractViewConfig::asBoolean);
-        VALID_OPTIONS.put("nav-bg-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-text-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-hover-bg-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-hover-text-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-accent-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-accent-text-color", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-active-item-marker", AbstractViewConfig::asString);
-        VALID_OPTIONS.put("nav-item-spacing", new EnumConverter<>(NavItemSpacing.class));
-        VALID_OPTIONS.put("on-nav-tag-click", NavTagClick::byCode);
 
         // UI Layout & Placement
         VALID_OPTIONS.put("layout", new EnumConverter<>(Layout.class));
@@ -129,64 +115,10 @@ public final class RapidocConfig extends AbstractViewConfig {
         VALID_OPTIONS.put("fetch-credentials", FetchCredentials::byCode);
 
         DEFAULT_OPTIONS.put("show-header", Boolean.FALSE);
-        DEFAULT_OPTIONS.put("theme", Theme.DARK);
+        DEFAULT_OPTIONS.put("color-scheme", ColorScheme.DARK);
         DEFAULT_OPTIONS.put("layout", Layout.ROW);
         DEFAULT_OPTIONS.put("sort-tags", Boolean.TRUE);
         DEFAULT_OPTIONS.put("sort-endpoints-by", EndPoint.METHOD);
-    }
-
-    /**
-     * Rapidoc font-size.
-     */
-    enum FontSize {
-        DEFAULT, LARGE, LARGEST;
-
-        @Override
-        public String toString() {
-            return name().toLowerCase(Locale.US);
-        }
-    }
-
-    /**
-     * Rapidoc nav-item-spacing.
-     */
-    enum NavItemSpacing {
-        DEFAULT, COMPACT, RELAXED;
-
-        @Override
-        public String toString() {
-            return name().toLowerCase(Locale.US);
-        }
-    }
-
-    /**
-     * Rapidoc on-nav-tag-click.
-     */
-    enum NavTagClick {
-        EXPAND_COLLAPSE("expand-collapse"),
-        SHOW_DESCRIPTION("show-description");
-
-        private static final Map<String, NavTagClick> BY_CODE = Map.copyOf(Arrays.stream(values())
-            .collect(Collectors.toMap(v -> v.code, Function.identity())));
-
-        private final String code;
-
-        NavTagClick(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String toString() {
-            return code;
-        }
-
-        public static NavTagClick byCode(String code) {
-            NavTagClick value = BY_CODE.get(code.toLowerCase(Locale.ENGLISH));
-            if (value == null) {
-                throw new IllegalArgumentException("Unknown value " + code);
-            }
-            return value;
-        }
     }
 
     /**
@@ -339,10 +271,34 @@ public final class RapidocConfig extends AbstractViewConfig {
     }
 
     /**
-     * Rapidoc themes.
+     * RapiDoc color-scheme: light or dark mode, or the one the reader's system or the page asks for.
      */
-    enum Theme {
-        LIGHT, DARK;
+    enum ColorScheme {
+        LIGHT, DARK, SYSTEM, AUTO;
+
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.US);
+        }
+    }
+
+    /**
+     * RapiDoc scale: the size of text and spacing.
+     */
+    enum Scale {
+        SM, DEFAULT, LG;
+
+        @Override
+        public String toString() {
+            return name().toLowerCase(Locale.US);
+        }
+    }
+
+    /**
+     * RapiDoc radius: how round corners are.
+     */
+    enum Radius {
+        NONE, SM, MD, LG, FULL;
 
         @Override
         public String toString() {
@@ -379,7 +335,46 @@ public final class RapidocConfig extends AbstractViewConfig {
      * @return A RapidocConfig.
      */
     static RapidocConfig fromProperties(Map<String, String> properties, Map<Pair<String, String>, OpenApiInfo> openApiInfos, VisitorContext context) {
-        return AbstractViewConfig.fromProperties(new RapidocConfig(openApiInfos), DEFAULT_OPTIONS, properties, RendererType.RAPIDOC, context);
+        return AbstractViewConfig.fromProperties(new RapidocConfig(openApiInfos), DEFAULT_OPTIONS, withCurrentNames(properties), RendererType.RAPIDOC, context);
+    }
+
+    /**
+     * Before RapiDoc 15, {@code theme} was {@code light} or {@code dark}; that is now {@code color-scheme},
+     * and {@code theme} names the accent palette ({@code cobalt}, {@code jade}, ...) or a hex color. RapiDoc 11
+     * replaced {@code font-size} with {@code scale}. The old names keep working, but only where the current
+     * name is not set: {@code rapidoc.color-scheme} and {@code rapidoc.scale} always win.
+     *
+     * @param properties The view properties.
+     *
+     * @return The properties, with the old names replaced by the current ones.
+     */
+    static Map<String, String> withCurrentNames(Map<String, String> properties) {
+        String themeKey = RAPIDOC_PREFIX + "theme";
+        String fontSizeKey = RAPIDOC_PREFIX + "font-size";
+        String theme = properties.get(themeKey);
+        boolean themeIsMode = theme != null && ("light".equalsIgnoreCase(theme.trim()) || "dark".equalsIgnoreCase(theme.trim()));
+        if (!themeIsMode && !properties.containsKey(fontSizeKey)) {
+            return properties;
+        }
+        var result = new HashMap<>(properties);
+        if (themeIsMode) {
+            result.remove(themeKey);
+            result.putIfAbsent(RAPIDOC_PREFIX + "color-scheme", theme.trim());
+        }
+        String fontSize = result.remove(fontSizeKey);
+        String scaleKey = RAPIDOC_PREFIX + "scale";
+        if (fontSize != null && !result.containsKey(scaleKey)) {
+            result.put(scaleKey, scaleForFontSize(fontSize));
+        }
+        return result;
+    }
+
+    private static String scaleForFontSize(String fontSize) {
+        return switch (fontSize.trim().toLowerCase(Locale.US)) {
+            case "default" -> Scale.DEFAULT.toString();
+            case "large", "largest" -> Scale.LG.toString();
+            default -> throw new IllegalArgumentException("Unknown value " + fontSize);
+        };
     }
 
     @Override

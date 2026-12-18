@@ -10,19 +10,10 @@ The views will be generated to the `META-INF/swagger/views/rapidoc` directory of
 | `rapidoc.sort-endpoints-by` |
 | `rapidoc.heading-text` |
 | `rapidoc.goto-path` |
-| `rapidoc.theme` |
-| `rapidoc.bg-color` |
-| `rapidoc.text-color` |
-| `rapidoc.header-color` |
-| `rapidoc.regular-font`|
-| `rapidoc.mono-font`|
-| `rapidoc.font-size`|
-| `rapidoc.nav-bg-color`|
-| `rapidoc.nav-text-color`|
-| `rapidoc.nav-hover-bg-color`|
-| `rapidoc.nav-hover-text-color`|
-| `rapidoc.nav-accent-color`|
-| `rapidoc.nav-item-spacing`|
+| `rapidoc.color-scheme` | `light`, `dark`, `system` or `auto`. Default `dark`
+| `rapidoc.theme` | The accent palette (`ember`, `carbon`, `cobalt`, `jade`, `indigo`, `amber`) or a hex color. `light` and `dark` are still accepted and set `color-scheme`
+| `rapidoc.scale` | `sm`, `default` or `lg`
+| `rapidoc.radius` | `none`, `sm`, `md`, `lg` or `full`
 | `rapidoc.layout`|
 | `rapidoc.render-style`|
 | `rapidoc.schema-style`|
@@ -47,7 +38,9 @@ The views will be generated to the `META-INF/swagger/views/rapidoc` directory of
 | `rapidoc.default-api-server`|
 |===
 
-See https://mrin9.github.io/RapiDoc/api.html[RapiDoc Options] for a description.
+See https://rapidocui.com/docs/rapidoc/reference/[RapiDoc Options] for a description.
+
+NOTE: RapiDoc no longer takes the colors, fonts and spacing that RapiDoc 9 took (`bg-color`, `text-color`, `header-color`, `regular-font`, `mono-font`, `nav-bg-color` and the other `nav-*` colors, `nav-item-spacing`) as attributes: most of them are CSS variables now, which you can set with `rapidoc.style`, for example `rapidoc.style=--background: #fafafa; --font-sans: Inter`. See https://rapidocui.com/docs/rapidoc/migration/removed-attributes/[Removed attributes] for each one's replacement. `rapidoc.font-size` is still accepted and sets `scale`.
 
 To expose the `rapidoc` views, you also must expose the generated `yaml`:
 
