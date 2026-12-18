@@ -335,7 +335,45 @@ public final class RapidocConfig extends AbstractViewConfig {
      * @return A RapidocConfig.
      */
     static RapidocConfig fromProperties(Map<String, String> properties, Map<Pair<String, String>, OpenApiInfo> openApiInfos, VisitorContext context) {
-        return AbstractViewConfig.fromProperties(new RapidocConfig(openApiInfos), DEFAULT_OPTIONS, properties, RendererType.RAPIDOC, context);
+        return AbstractViewConfig.fromProperties(new RapidocConfig(openApiInfos), DEFAULT_OPTIONS, withCurrentNames(properties), RendererType.RAPIDOC, context);
+    }
+
+    /**
+     * Before RapiDoc 15, {@code theme} was {@code light} or {@code dark}; that is now {@code color-scheme},
+     * and {@code theme} names the accent palette ({@code cobalt}, {@code jade}, ...) or a hex color. RapiDoc 11
+     * replaced {@code font-size} with {@code scale}. The old names keep working, but only where the current
+     * name is not set: {@code rapidoc.color-scheme} and {@code rapidoc.scale} always win.
+     *
+     * @param properties The view properties.
+     *
+     * @return The properties, with the old names replaced by the current ones.
+     */
+    static Map<String, String> withCurrentNames(Map<String, String> properties) {
+        String themeKey = RAPIDOC_PREFIX + "theme";
+        String fontSizeKey = RAPIDOC_PREFIX + "font-size";
+        String theme = properties.get(themeKey);
+        boolean themeIsMode = theme != null && ("light".equalsIgnoreCase(theme.trim()) || "dark".equalsIgnoreCase(theme.trim()));
+        if (!themeIsMode && !properties.containsKey(fontSizeKey)) {
+            return properties;
+        }
+        var result = new HashMap<>(properties);
+        if (themeIsMode) {
+            result.remove(themeKey);
+            result.putIfAbsent(RAPIDOC_PREFIX + "color-scheme", theme.trim());
+        }
+        String fontSize = result.remove(fontSizeKey);
+        if (fontSize != null) {
+            result.putIfAbsent(RAPIDOC_PREFIX + "scale", scaleForFontSize(fontSize));
+        }
+        return result;
+    }
+
+    private static String scaleForFontSize(String fontSize) {
+        return switch (fontSize.trim().toLowerCase(Locale.US)) {
+            case "default" -> Scale.DEFAULT.toString();
+            case "large", "largest" -> Scale.LG.toString();
+            default -> throw new IllegalArgumentException("Unknown value " + fontSize);
+        };
     }
 
     @Override
@@ -343,26 +381,6 @@ public final class RapidocConfig extends AbstractViewConfig {
         template = rapiPDFConfig.render(template, RendererType.RAPIDOC, context);
         template = OpenApiViewConfig.replacePlaceHolder(template, "rapidoc.js.url.prefix", isDefaultJsUrl ? getFinalUrlPrefix(RendererType.RAPIDOC, context) : jsUrl);
         return OpenApiViewConfig.replacePlaceHolder(template, "rapidoc.attributes", toHtmlAttributes());
-    }
-
-    /**
-     * Before RapiDoc 15, {@code theme} was {@code light} or {@code dark}; that is now {@code color-scheme},
-     * and {@code theme} names the accent palette ({@code cobalt}, {@code jade}, ...) or a hex color. RapiDoc 11
-     * replaced {@code font-size} with {@code scale}. Configurations that still use the old names keep working.
-     */
-    @Override
-    protected void addAttribute(Map.Entry<String, String> entry) {
-        String key = entry.getKey().substring(prefix.length());
-        String value = entry.getValue() == null ? "" : entry.getValue().trim().toLowerCase(Locale.US);
-        if ("theme".equals(key) && ("light".equals(value) || "dark".equals(value))) {
-            options.put("color-scheme", ColorScheme.valueOf(value.toUpperCase(Locale.US)));
-            return;
-        }
-        if ("font-size".equals(key)) {
-            options.put("scale", "default".equals(value) ? Scale.DEFAULT : Scale.LG);
-            return;
-        }
-        super.addAttribute(entry);
     }
 
     @Override

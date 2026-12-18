@@ -123,6 +123,42 @@ class OpenApiOperationViewParseSpec extends Specification {
         !cfg.rapidocConfig.options.containsKey('theme')
     }
 
+    void "test parse OpenApiView specification, rapidoc current option names win over old ones"() {
+        given:
+        String spec = "rapidoc.enabled=true,rapidoc.theme=light,rapidoc.color-scheme=dark,rapidoc.font-size=largest,rapidoc.scale=sm"
+        OpenApiViewConfig cfg = OpenApiViewConfig.fromSpecification(spec, null, new Properties(), null)
+
+        expect:
+        cfg.rapidocConfig.options['color-scheme'] == RapidocConfig.ColorScheme.DARK
+        cfg.rapidocConfig.options['scale'] == RapidocConfig.Scale.SM
+        !cfg.rapidocConfig.options.containsKey('theme')
+        !cfg.rapidocConfig.options.containsKey('font-size')
+    }
+
+    void "test parse OpenApiView specification, rapidoc font-size maps to scale"() {
+        expect:
+        RapidocConfig.withCurrentNames(["rapidoc.font-size": fontSize])["rapidoc.scale"] == scale
+
+        where:
+        fontSize  | scale
+        "default" | "default"
+        "large"   | "lg"
+        "LARGEST" | "lg"
+    }
+
+    void "test parse OpenApiView specification, rapidoc font-size rejects unknown values"() {
+        when:
+        RapidocConfig.withCurrentNames(["rapidoc.font-size": "larg"])
+
+        then:
+        thrown(IllegalArgumentException)
+    }
+
+    void "test parse OpenApiView specification, rapidoc theme other than light or dark is the palette"() {
+        expect:
+        RapidocConfig.withCurrentNames(["rapidoc.theme": "jade"]) == ["rapidoc.theme": "jade"]
+    }
+
     void "test parse OpenApiView specification, rapidoc options from before RapiDoc 15"() {
         given:
         String spec = "rapidoc.enabled=true,rapidoc.theme=dark,rapidoc.font-size=largest,rapidoc.bg-color=#fff,rapidoc.nav-item-spacing=compact"
