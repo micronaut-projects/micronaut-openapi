@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -513,6 +514,40 @@ class JavaMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
         assertFileContains(path + "model/CreateJob.java", "protected String jobType = \"Create\";");
         assertFileContains(path + "model/PreviewJob.java", "protected String jobType = \"Preview\";");
         assertFileNotContains(path + "model/InvalidJob.java", "protected String jobType =");
+    }
+
+    @Test
+    void testEnumWithDefault() {
+        var codegen = new JavaMicronautClientCodegen();
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml");
+        String path = outputPath + "src/main/java/org/openapitools/";
+
+        assertFileContains(path + "model/Shift.java",
+            "private MaxHours maxHours = MaxHours.NUMBER_48;",
+            "private LongHours longHours = LongHours.NUMBER_48;",
+            "private NamedHours namedHours = NamedHours.H48;",
+            "private UnknownHours unknownHours;",
+            "private ShiftBreakMinutes breakMinutes = ShiftBreakMinutes.NUMBER_30;",
+            "private ShiftStatus status = ShiftStatus.CLOSED_SHIFT;",
+            "private ShiftKind kind = ShiftKind.NIGHT;",
+            "allowedHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38, MaxHours.NUMBER_48));",
+            "allowedUnknownHours = new ArrayList<>(Arrays.asList(UnknownHours.NUMBER_38));",
+            "notes = new ArrayList<>(Arrays.asList(ShiftNote.LATE, (ShiftNote) null, ShiftNote.EARLY));",
+            "notNullableHours = new ArrayList<>(Arrays.asList(MaxHours.NUMBER_38));");
+        assertFileContains(path + "api/DefaultApi.java",
+            "@QueryValue(value = \"maxHours\", defaultValue = \"48\") @Nullable MaxHours maxHours,",
+            "@QueryValue(\"unknownHours\") @Nullable UnknownHours unknownHours");
+    }
+
+    @Test
+    void testEnumWithNullDefault() throws Exception {
+        var codegen = new JavaMicronautClientCodegen();
+        codegen.setNoArgsConstructor(true);
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml", false);
+
+        var shiftNotesClass = assertFilesCompile(outputPath).getClassLoader().loadClass("org.openapitools.model.ShiftNotes");
+        var shiftNotes = shiftNotesClass.getConstructor().newInstance();
+        assertEquals(Collections.singletonList(null), shiftNotesClass.getMethod("getNotes").invoke(shiftNotes));
     }
 
     @Test

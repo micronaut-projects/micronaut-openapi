@@ -608,6 +608,42 @@ class KotlinMicronautClientCodegenTest extends AbstractMicronautCodegenTest {
     }
 
     @Test
+    void testEnumWithDefault() {
+        var codegen = new KotlinMicronautClientCodegen();
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml");
+        String path = outputPath + "src/main/kotlin/org/openapitools/";
+
+        assertFileContains(path + "api/DefaultApi.kt",
+            "@QueryValue(\"maxHours\", defaultValue = \"48\") @Nullable maxHours: MaxHours? = MaxHours.NUMBER_48,",
+            "@QueryValue(\"unknownHours\") @Nullable unknownHours: UnknownHours? = null,");
+        assertFileContains(path + "model/Shift.kt",
+            "var maxHours: MaxHours? = MaxHours.NUMBER_48,",
+            "var longHours: LongHours? = LongHours.NUMBER_48,",
+            "var namedHours: NamedHours? = NamedHours.H48,",
+            "var unknownHours: UnknownHours? = null,",
+            "var breakMinutes: ShiftBreakMinutes? = ShiftBreakMinutes.NUMBER_30,",
+            "var status: ShiftStatus? = ShiftStatus.CLOSED_SHIFT,",
+            "var kind: ShiftKind? = ShiftKind.NIGHT,",
+            "var allowedHours: List<MaxHours>? = arrayListOf(MaxHours.NUMBER_38,MaxHours.NUMBER_48),",
+            "var allowedUnknownHours: List<UnknownHours>? = arrayListOf(UnknownHours.NUMBER_38),",
+            "var onlyUnknownHours: List<UnknownHours>? = null,",
+            "var notes: List<ShiftNote?>? = arrayListOf(ShiftNote.LATE,null,ShiftNote.EARLY),",
+            "var notNullableHours: List<MaxHours>? = arrayListOf(MaxHours.NUMBER_38),");
+    }
+
+    @Test
+    void testEnumWithDefaultKsp() {
+        var codegen = new KotlinMicronautClientCodegen();
+        codegen.setKsp(true);
+        String outputPath = generateFiles(codegen, "src/test/resources/3_0/enum-ref-default.yml");
+        String path = outputPath + "src/main/kotlin/org/openapitools/";
+
+        assertFileContains(path + "model/Shift.kt",
+            "var maxHours: MaxHours = MaxHours.NUMBER_48,",
+            "var unknownHours: UnknownHours? = null,");
+    }
+
+    @Test
     void testFileDownloadEndpoint() {
         var codegen = new KotlinMicronautClientCodegen();
         String outputPath = generateFiles(codegen, "src/test/resources/3_0/file-download.yml");

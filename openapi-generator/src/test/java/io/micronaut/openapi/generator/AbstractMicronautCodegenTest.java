@@ -1,5 +1,6 @@
 package io.micronaut.openapi.generator;
 
+import com.tschuchort.compiletesting.JvmCompilationResult;
 import com.tschuchort.compiletesting.KotlinCompilation;
 import com.tschuchort.compiletesting.SourceFile;
 import org.jetbrains.kotlin.config.JvmTarget;
@@ -146,8 +147,8 @@ public abstract class AbstractMicronautCodegenTest {
     /**
      * @see AbstractMicronautCodegenTest#assertFilesCompile(String, String, SourceFile...)
      */
-    public static void assertFilesCompile(String directory, SourceFile... extraSourceFiles) {
-        assertFilesCompile(directory, null, extraSourceFiles);
+    public static JvmCompilationResult assertFilesCompile(String directory, SourceFile... extraSourceFiles) {
+        return assertFilesCompile(directory, null, extraSourceFiles);
     }
 
     /**
@@ -156,8 +157,10 @@ public abstract class AbstractMicronautCodegenTest {
      * @param directory path of a directory of generated files to be compiled
      * @param jvmTarget jvmTarget version to compile to
      * @param extraSourceFiles extra source files to add to the compilation - useful for adding dummy types
+     *
+     * @return the compilation result
      */
-    public static void assertFilesCompile(String directory, String jvmTarget, SourceFile... extraSourceFiles) {
+    public static JvmCompilationResult assertFilesCompile(String directory, String jvmTarget, SourceFile... extraSourceFiles) {
         var sourceFiles = new ArrayList<SourceFile>();
         try (var files = Files.find(Path.of(directory), 999, (p, bfa) -> {
             var pathStr = p.toString();
@@ -177,6 +180,7 @@ public abstract class AbstractMicronautCodegenTest {
         }
         var result = compilation.compile();
         assertEquals(KotlinCompilation.ExitCode.OK, result.getExitCode());
+        return result;
     }
 
     public static void assertFileContainsRegex(String path, String... regex) {
