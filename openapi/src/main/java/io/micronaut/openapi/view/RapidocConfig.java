@@ -48,7 +48,7 @@ public final class RapidocConfig extends AbstractViewConfig {
 
     private static final Map<String, Object> DEFAULT_OPTIONS = new HashMap<>();
 
-    // https://rapidocweb.com/api.html
+    // https://rapidocui.com/docs/rapidoc/reference/
     private static final Map<String, Function<String, Object>> VALID_OPTIONS = new HashMap<>(47);
 
     static {
