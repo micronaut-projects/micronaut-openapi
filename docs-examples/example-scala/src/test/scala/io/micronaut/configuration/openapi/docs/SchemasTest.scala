@@ -33,6 +33,17 @@ class SchemasTest:
     assertEquals("#/components/schemas/MyPet", schema.get$ref)
 
   @Test
+  def metaAnnotationNamesTheSchemaOfATypeWithoutItsOwn(): Unit =
+    val openApi = OpenApiSpec.load()
+
+    // the name MyPet is taken by the Pet schema, so this one gets a number
+    val schema = openApi.getPaths.get("/toys").getPost.getRequestBody.getContent.get("application/json").getSchema
+    assertEquals("#/components/schemas/MyPet_1", schema.get$ref)
+    val toy = openApi.getComponents.getSchemas.get("MyPet_1")
+    assertEquals("Pet description", toy.getDescription)
+    assertTrue(toy.getProperties.containsKey("kind"))
+
+  @Test
   def genericsAreIncludedInTheSchemaName(): Unit =
     val openApi = OpenApiSpec.load()
 
