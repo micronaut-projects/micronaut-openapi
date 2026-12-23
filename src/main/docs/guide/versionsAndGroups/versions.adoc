@@ -130,3 +130,8 @@ components:
         address:
           type: string
 ----
+
+[.lang-scala]
+--
+NOTE: The parameters of a Scala case class are required, so for Scala the `UserDto` schema also lists `name`, `age` and `secondName` under `required`.
+--

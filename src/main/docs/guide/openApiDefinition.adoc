@@ -9,6 +9,7 @@ With that in place, you compile your project and a OpenAPI YAML file will be gen
 * For Kotlin KAPT `build/tmp/kapt3/classes/main/META-INF/swagger/hello-world-0.0.yml`
 * For Kotlin KSP `build/generated/ksp/main/resources/META-INF/swagger/hello-world-0.0.yml`
 * For Groovy `build/classes/groovy/main/META-INF/swagger/hello-world-0.0.yml`
+* For Scala `build/classes/scala/main/META-INF/swagger/hello-world-0.0.yml`
 * For Python `build/classes/python/main/META-INF/swagger/hello-world-0.0.yml`
 
 The previously defined annotations will produce YAML like the following:

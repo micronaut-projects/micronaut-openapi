@@ -32,3 +32,8 @@ snippet::io.micronaut.configuration.openapi.docs.config.Application[tags="import
 NOTE: The `application.yml` file is parsed at compile time, so the YAML parser has to be available to the annotation processor:
 
 dependency:snakeyaml[groupId="org.yaml", scope="annotationProcessor"]
+
+[.lang-scala]
+--
+NOTE: The Scala compiler plugin cannot read `application.yml` at compile time yet, even with the YAML parser on the compile classpath. Put the properties that OpenAPI needs in `application.properties`.
+--
