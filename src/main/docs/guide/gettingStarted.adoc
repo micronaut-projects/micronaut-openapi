@@ -7,7 +7,7 @@ dependency:micronaut-openapi[scope="annotationProcessor", groupId="io.micronaut.
 For Kotlin the `openapi` dependency should be in the `kapt` or `ksp` scope, for Groovy in the `compileOnly` scope and for Python in the regular dependencies (the Python compiler runs the annotation processors found on the compile classpath).
 ====
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 For Scala the `openapi` dependency should be in the `compileOnly` scope: the Micronaut compiler plugin runs the processors found on the compile classpath.
 --

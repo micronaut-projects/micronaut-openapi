@@ -1,5 +1,6 @@
 package io.micronaut.configuration.openapi.docs
 
+import io.swagger.v3.oas.models.OpenAPI
 import org.junit.jupiter.api.Assertions.{assertEquals, assertNotNull, assertTrue}
 import org.junit.jupiter.api.Test
 
@@ -8,11 +9,19 @@ import java.util.List as JList
 
 class SchemasTest:
 
+  private val SchemaPrefix = "#/components/schemas/"
+
+  /** Toy and Pet both get the name MyPet, so one of the two schemas has a number at the end. */
+  private def requestSchemaName(openApi: OpenAPI, path: String): String =
+    openApi.getPaths.get(path).getPost.getRequestBody.getContent.get("application/json").getSchema
+      .get$ref.stripPrefix(SchemaPrefix)
+
   @Test
   def schemaAnnotationCustomizesThePojo(): Unit =
-    val schemas = OpenApiSpec.load().getComponents.getSchemas
+    val openApi = OpenApiSpec.load()
+    val schemas = openApi.getComponents.getSchemas
 
-    val pet = schemas.get("MyPet")
+    val pet = schemas.get(requestSchemaName(openApi, "/pets"))
     assertNotNull(pet)
     assertEquals("Pet description", pet.getDescription)
     val age = pet.getProperties.get("age")
@@ -27,18 +36,15 @@ class SchemasTest:
 
   @Test
   def metaAnnotationAppliesTheSchema(): Unit =
-    val operation = OpenApiSpec.load().getPaths.get("/pets").getPost
+    val schemaName = requestSchemaName(OpenApiSpec.load(), "/pets")
 
-    val schema = operation.getRequestBody.getContent.get("application/json").getSchema
-    assertEquals("#/components/schemas/MyPet", schema.get$ref)
+    assertTrue(schemaName.startsWith("MyPet"), schemaName)
 
   @Test
   def metaAnnotationNamesTheSchemaOfATypeWithoutItsOwn(): Unit =
     val openApi = OpenApiSpec.load()
 
-    // both body types get the name MyPet, so one of the two schemas has a number at the end
-    val schema = openApi.getPaths.get("/toys").getPost.getRequestBody.getContent.get("application/json").getSchema
-    val schemaName = schema.get$ref.stripPrefix("#/components/schemas/")
+    val schemaName = requestSchemaName(openApi, "/toys")
     assertTrue(schemaName.startsWith("MyPet"), schemaName)
     val toy = openApi.getComponents.getSchemas.get(schemaName)
     assertEquals("Pet description", toy.getDescription)
@@ -51,7 +57,7 @@ class SchemasTest:
     val response = openApi.getPaths.get("/").getPut.getResponses.get("200")
     assertEquals("#/components/schemas/Response_Pet_", response.getContent.get("application/json").getSchema.get$ref)
     val schema = openApi.getComponents.getSchemas.get("Response_Pet_")
-    assertEquals("#/components/schemas/MyPet", schema.getProperties.get("result").get$ref)
+    assertEquals(SchemaPrefix + requestSchemaName(openApi, "/pets"), schema.getProperties.get("result").get$ref)
 
   @Test
   def schemaNameCanBeChanged(): Unit =

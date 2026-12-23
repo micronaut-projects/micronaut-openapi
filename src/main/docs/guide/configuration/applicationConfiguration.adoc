@@ -33,7 +33,7 @@ NOTE: The `application.yml` file is parsed at compile time, so the YAML parser h
 
 dependency:snakeyaml[groupId="org.yaml", scope="annotationProcessor"]
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: The Scala compiler plugin cannot read `application.yml` at compile time yet, even with the YAML parser on the compile classpath. Put the properties that OpenAPI needs in `application.properties`.
 --

@@ -4,7 +4,7 @@ classes in the OpenAPI processing.
 
 snippet::io.micronaut.configuration.openapi.docs.Application[tags="imports,includeImports,include,clazz", indent=0, project-base="docs-examples/example", source="main"]
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: Micronaut Scala 1.0.0-M3 cannot read a class annotated with `@Endpoint`, so in Scala you can only include controllers for now.
 --
