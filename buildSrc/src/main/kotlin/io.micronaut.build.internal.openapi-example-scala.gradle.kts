@@ -59,4 +59,6 @@ tasks.withType<ScalaCompile>().configureEach {
             "-P:micronaut-scala:micronaut.openapi.project.dir=$projectDir"
         )
     )
+    // The compiler plugin uses the javax.lang.model API, which the compiler process does not always load by itself
+    scalaCompileOptions.forkOptions.jvmArgs = listOf("--add-modules=java.compiler")
 }
