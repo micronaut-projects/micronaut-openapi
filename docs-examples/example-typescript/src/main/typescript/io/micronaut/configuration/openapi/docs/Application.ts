@@ -1,5 +1,4 @@
 // tag::imports[]
-import { Micronaut } from "java:io.micronaut.runtime";
 import { OpenAPIDefinition } from "java:io.swagger.v3.oas.annotations";
 import { Contact, Info, License } from "java:io.swagger.v3.oas.annotations.info";
 // end::imports[]
@@ -81,9 +80,5 @@ import { Tag } from "java:io.swagger.v3.oas.annotations.tags";
     })
 })
 export class Application {
-
-    static main(args: string[]): void {
-        Micronaut.run(Application, ...args);
-    }
 }
 // end::clazz[]
