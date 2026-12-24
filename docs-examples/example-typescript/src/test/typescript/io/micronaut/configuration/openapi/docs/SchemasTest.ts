@@ -39,9 +39,11 @@ export class SchemasTest {
     metaAnnotationAppliesTheSchema(): void {
         const openApi = OpenApiSpec.load();
 
+        const refs = [bodyRef(openApi, "/pets"), bodyRef(openApi, "/pets/external")].sort();
+        Assertions.assertEquals(`${SCHEMAS}MyPet,${SCHEMAS}MyPet_1`, refs.join(","));
+
         for (const [path, property] of [["/pets", "age"], ["/pets/external", "nickname"]]) {
             const ref = bodyRef(openApi, path);
-            Assertions.assertTrue(ref.startsWith(SCHEMAS + "MyPet"), ref);
             const schema = openApi.getComponents().getSchemas().get(ref.substring(SCHEMAS.length))!;
             Assertions.assertEquals("Pet description", schema.getDescription());
             Assertions.assertTrue(schema.getProperties().containsKey(property), ref);
