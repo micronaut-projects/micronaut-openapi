@@ -14,3 +14,6 @@ class OpenApiIncludeTest:
     val login = paths.get("/login").getPost
     assertEquals(JList.of("Security"), login.getTags)
     assertNotNull(paths.get("/logout"))
+    val env = paths.get("/env").getGet
+    assertEquals(JList.of("Management"), env.getTags)
+    assertEquals(JList.of("ADMIN"), env.getSecurity.get(0).get("BEARER"))

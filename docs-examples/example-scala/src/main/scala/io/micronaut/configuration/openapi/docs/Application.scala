@@ -13,8 +13,10 @@ import io.micronaut.configuration.openapi.docs.exclude.{InternalApi, OldApi}
 import io.micronaut.openapi.annotation.OpenAPIExclude
 // end::excludeImports[]
 // tag::includeImports[]
+import io.micronaut.management.endpoint.env.EnvironmentEndpoint
 import io.micronaut.openapi.annotation.OpenAPIInclude
 import io.micronaut.security.endpoints.{LoginController, LogoutController}
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 // end::includeImports[]
 
@@ -55,6 +57,11 @@ import io.swagger.v3.oas.annotations.tags.Tag
     "io.different.package.with.controllers2"
   ),
   tags = Array(new Tag(name = "Security"))
+)
+@OpenAPIInclude(
+  classes = Array(classOf[EnvironmentEndpoint]),
+  tags = Array(new Tag(name = "Management")),
+  security = Array(new SecurityRequirement(name = "BEARER", scopes = Array("ADMIN")))
 )
 // end::include[]
 // tag::clazz[]

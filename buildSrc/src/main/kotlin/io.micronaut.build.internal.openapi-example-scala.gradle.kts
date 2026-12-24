@@ -54,7 +54,7 @@ tasks.withType<ScalaCompile>().configureEach {
     // The document covers all classes, so a compilation of only the changed ones would write an incomplete document
     scalaCompileOptions.isForce = true
     // The OpenAPI visitor reads these files itself, so Gradle does not know about them
-    inputs.files("openapi.properties", "src/main/resources/application.properties")
+    inputs.files("openapi.properties", "src/main/resources/application.yml")
         .withPropertyName("openApiConfiguration")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     scalaCompileOptions.additionalParameters.addAll(

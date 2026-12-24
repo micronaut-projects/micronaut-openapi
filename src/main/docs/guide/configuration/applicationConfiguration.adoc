@@ -35,5 +35,5 @@ dependency:snakeyaml[groupId="org.yaml", scope="annotationProcessor"]
 
 [.multi-language-text.lang-scala]
 --
-NOTE: The Scala compiler plugin cannot read `application.yml` at compile time yet, even with the YAML parser on the compile classpath. Put the properties that OpenAPI needs in `application.properties`.
+NOTE: A Scala project does not need this dependency. The Micronaut compiler plugin for Scala includes a YAML parser.
 --

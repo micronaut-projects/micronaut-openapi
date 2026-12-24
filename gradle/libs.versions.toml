@@ -47,7 +47,7 @@ micronaut-test = "5.1.0"
 micronaut-grpc = "5.2.0"
 micronaut-spring = "6.1.0"
 micronaut-shared-settings = "8.2.10"
-micronaut-scala = "1.0.0-M3"
+micronaut-scala = "1.0.0-M4"
 
 # The compiler plugin of Micronaut Scala is published once per Scala version, so this must be a version it supports
 scala = "3.9.0"
