@@ -42,7 +42,7 @@ paths:
 
 ----
 
-[.lang-java.lang-kotlin]
+[.lang-java.lang-kotlin.lang-typescript]
 Notice how the javadoc comments are used to fill out the description of the API.
 
 [.lang-python]
