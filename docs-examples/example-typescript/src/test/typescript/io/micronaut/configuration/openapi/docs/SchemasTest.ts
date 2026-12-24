@@ -27,10 +27,19 @@ export class SchemasTest {
 
     @Test
     metaAnnotationAppliesTheSchema(): void {
-        const operation = OpenApiSpec.load().getPaths().get("/pets").getPost();
+        const openApi = OpenApiSpec.load();
 
-        const schema = operation.getRequestBody().getContent().get("application/json").getSchema();
-        Assertions.assertEquals("#/components/schemas/MyPet", schema.get$ref());
+        const annotated = openApi.getPaths().get("/pets").getPost();
+        Assertions.assertEquals("#/components/schemas/MyPet",
+            annotated.getRequestBody().getContent().get("application/json").getSchema().get$ref());
+
+        // ExternalPet has no schema annotation: the name and the description are those of @MyAnn
+        const external = openApi.getPaths().get("/pets/external").getPost();
+        Assertions.assertEquals("#/components/schemas/MyPet_1",
+            external.getRequestBody().getContent().get("application/json").getSchema().get$ref());
+        const schema = openApi.getComponents().getSchemas().get("MyPet_1")!;
+        Assertions.assertEquals("Pet description", schema.getDescription());
+        Assertions.assertTrue(schema.getProperties().containsKey("nickname"));
     }
 
     @Test
