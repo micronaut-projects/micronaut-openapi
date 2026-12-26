@@ -47,6 +47,10 @@ micronaut-test = "5.1.0"
 micronaut-grpc = "5.2.0"
 micronaut-spring = "6.1.0"
 micronaut-shared-settings = "8.2.10"
+micronaut-scala = "1.0.0-M4"
+
+# The compiler plugin of Micronaut Scala is published once per Scala version, so this must be a version it supports
+scala = "3.9.0"
 
 # JavaScript libraries
 js-swagger-ui = "5.32.1"
@@ -115,6 +119,8 @@ jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", ver
 swagger-parser = { module = "io.swagger:swagger-parser", version.ref = "swagger-parser" }
 swagger-parser-v3 = { module = "io.swagger.parser.v3:swagger-parser-v3", version.ref = "swagger-parser-v3" }
 jakarta-xml-bind-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version.ref = "jakarta-xml-bind-api" }
+scala3-library = { module = "org.scala-lang:scala3-library_3", version.ref = "scala" }
+micronaut-runtime-scala = { module = "io.micronaut.scala:micronaut-runtime-scala", version.ref = "micronaut-scala" }
 kotlin-compile-testing = { module = "dev.zacsweers.kctfork:core", version.ref = "kotlin-compile-testing" }
 
 micronaut-shared-settings = { module = "io.micronaut.build.shared.settings:io.micronaut.build.shared.settings.gradle.plugin", version.ref = "micronaut-shared-settings" }

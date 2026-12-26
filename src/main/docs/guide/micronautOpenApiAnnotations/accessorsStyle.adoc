@@ -12,5 +12,8 @@ snippet::io.micronaut.configuration.openapi.docs.accessors.Person[tags="imports,
 Using `@AccessorsStyle` will tell Micronaut how to access getters and setters and will also generate the appropriate Open API spec.
 --
 
+[.multi-language-text.lang-scala]
+The accessors of a Scala case class have the names of its parameters, so no accessor style needs to be configured: the schema is generated from the parameters of the introspected case class.
+
 [.lang-python]
 Python classes expose their attributes directly, so no accessor style needs to be configured: the schema is generated from the attributes of the introspected class.
