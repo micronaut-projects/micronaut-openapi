@@ -82,6 +82,28 @@ class OpenApiOperationViewRenderSpec extends Specification {
         outputDir.resolve("scalar").resolve("index.html").toFile().getText(StandardCharsets.UTF_8.name()).contains("/scalar/res/standalone.js")
     }
 
+    void "test render RapiDoc view loads RapiDoc as a module and RapiPdf as a classic script"() {
+        given:
+        String spec = "rapidoc.enabled=true,rapipdf.enabled=true"
+        OpenApiViewConfig cfg = OpenApiViewConfig.fromSpecification(spec, null, new Properties(), null)
+        Path outputDir = Files.createTempDirectory("rapidoc-view")
+        cfg.title = "OpenAPI documentation"
+        cfg.specFile = "swagger.yml"
+        cfg.render(outputDir, null)
+        String page = outputDir.resolve("rapidoc").resolve("index.html").toFile().getText(StandardCharsets.UTF_8.name())
+
+        expect: "rapidoc-min.js is an ES module since RapiDoc 10: it is added with the module flag, which sets type=module"
+        page =~ /script\(contextPath \+ "[^"]*rapidoc-min\.js", head, true\)/
+        page =~ /if \(module !== undefined && module\) \{\s*el\.type = 'module';/
+
+        and: "rapipdf-min.js is a classic script: it is added without the flag"
+        page =~ /script\(contextPath \+ "[^"]*rapipdf-min\.js", head\)/
+        page.contains("<rapi-pdf id='rapi-pdf'")
+
+        cleanup:
+        outputDir?.toFile()?.deleteDir()
+    }
+
     void "test render OpenApiView specification with custom redoc js url"() {
         given:
         String spec = "redoc.enabled=true,rapipdf.enabled=true,redoc.copy-resources=false,redoc.js.url=https://cdn.redoc.ly/redoc/latest/bundles/"

@@ -43,8 +43,12 @@
                 {{rapipdf.specurl}}
             }
 
-            function script(src, head, type, defer) {
+            function script(src, head, module, defer) {
                 const el = document.createElement('script');
+                // rapidoc-min.js is an ES module since RapiDoc 10; rapipdf-min.js stays a classic script
+                if (module !== undefined && module) {
+                    el.type = 'module';
+                }
                 el.src = src;
                 if (defer !== undefined && defer) {
                     el.setAttribute("defer", "");

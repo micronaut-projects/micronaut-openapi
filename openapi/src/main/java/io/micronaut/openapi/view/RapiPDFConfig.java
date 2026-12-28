@@ -54,7 +54,7 @@ public final class RapiPDFConfig extends AbstractViewConfig {
     private static final String DEFAULT_REDOC_STYLE = "width: 122px;height: 26px;font-size: 15px;padding-bottom: 5px;padding-top: 5px;margin-left: 2px";
     private static final String DEFAULT_SWAGGER_UI_STYLE = DEFAULT_REDOC_STYLE;
 
-    // https://mrin9.github.io/RapiPdf/
+    // https://rapidocui.com/docs/rapipdf/reference/
     private static final Map<String, Function<String, Object>> VALID_OPTIONS = new HashMap<>(18);
 
     static {

@@ -4,10 +4,6 @@ plugins {
     id("io.micronaut.build.internal.kotlin-kapt")
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
 
     kapt(mn.micronaut.inject.kotlin)
