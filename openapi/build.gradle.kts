@@ -51,6 +51,9 @@ dependencies {
     testImplementation(libs.spotbugs.annotations)
     testImplementation(libs.guava)
     testImplementation(mn.kotlinx.coroutines.reactor)
+    // The Kotlin compile testing library brings its own KSP version: keep it all on the one of Micronaut core
+    testRuntimeOnly("com.google.devtools.ksp:symbol-processing-aa-embeddable:${mn.versions.ksp.get()}")
+    testRuntimeOnly("com.google.devtools.ksp:symbol-processing-common-deps:${mn.versions.ksp.get()}")
     testRuntimeOnly(mnTest.junit.platform.launcher)
 
 // uncomment it, if you want to test micronaut-openapi with spring-boot actuator locally
