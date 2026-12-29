@@ -6,8 +6,8 @@ import io.micronaut.openapi.AbstractOpenApiTypeElementSpec
 import static io.micronaut.openapi.visitor.OpenApiConfigProperty.MICRONAUT_OPENAPI_ENABLED
 
 /**
- * Calls {@link OpenApiApplicationVisitor#finishCompilation} directly, as Micronaut 5.3.0 and later do once the last round
- * is over, so that it runs against a core that never calls it as well.
+ * Calls {@link OpenApiApplicationVisitor#finishCompilation} directly, as Micronaut does once the last round is over, to
+ * check what is released at each step.
  */
 class OpenApiFinishCompilationSpec extends AbstractOpenApiTypeElementSpec {
 
@@ -54,8 +54,16 @@ class MyBean {}
             getOptions() >> [(MICRONAUT_OPENAPI_ENABLED): 'false']
         }
 
-        expect:
+        expect: 'Micronaut finished the compilation, which released its state'
         document.components.schemas.keySet() == ['Owner', 'Pet'] as Set
+        SchemaDefinitionUtils.schemaNameToClassNameMap.isEmpty()
+        OpenApiExtraSchemaVisitor.extraSchemas.isEmpty()
+
+        when: 'another compilation keeps its own state'
+        SchemaDefinitionUtils.schemaNameToClassNameMap.put('Pet', 'test.Pet')
+        OpenApiExtraSchemaVisitor.extraSchemas.put('Owner', document.components.schemas.Owner)
+
+        then:
         SchemaDefinitionUtils.schemaNameToClassNameMap.containsKey('Pet')
         OpenApiExtraSchemaVisitor.extraSchemas.containsKey('Owner')
 
