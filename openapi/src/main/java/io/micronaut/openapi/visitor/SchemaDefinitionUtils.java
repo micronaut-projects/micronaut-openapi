@@ -557,6 +557,11 @@ public final class SchemaDefinitionUtils {
                 inProgressSchemas.add(schemaName);
                 try {
                     schema = readSchema(schemaValue, openApi, context, type, typeArgs, schemaAnnOnField ? definingElement : type, mediaTypes, jsonViewClass);
+                    if (schemaAnnOnField) {
+                        // The description of a getter or setter annotation belongs to the property.
+                        // The component is described by its class, see setSchemaDescription below.
+                        schema.setDescription(null);
+                    }
                     var typeSchema = type.getDeclaredAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
                     if (typeSchema != null) {
                         Schema<?> originalTypeSchema = readSchema(typeSchema, openApi, context, type, typeArgs, null, mediaTypes, jsonViewClass);
