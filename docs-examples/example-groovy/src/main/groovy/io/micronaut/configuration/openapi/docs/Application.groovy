@@ -74,7 +74,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 @OpenAPIInclude(
         classes = EnvironmentEndpoint,
         tags = @Tag(name = "Management"),
-        security = @SecurityRequirement(name = "BEARER", scopes = ["ADMIN"])
+        security = @SecurityRequirement(name = "openid", scopes = ["openid"])
 )
 // end::include[]
 // tag::clazz[]
