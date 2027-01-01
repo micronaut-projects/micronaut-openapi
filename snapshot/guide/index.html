@@ -4772,7 +4772,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @OpenAPIInclude(
         classes = io.micronaut.management.endpoint.env.EnvironmentEndpoint.class,
         tags = @Tag(name = "Management"),
-        security = @SecurityRequirement(name = "BEARER", scopes = {"ADMIN"})
+        security = @SecurityRequirement(name = "openid", scopes = {"openid"})
 )
 
 @OpenAPIDefinition(
@@ -4817,7 +4817,7 @@ from io.swagger.v3.oas.annotations.tags import Tag
 @OpenAPIInclude(
     classes=EnvironmentEndpoint,
     tags=Tag(name="Management"),
-    security=SecurityRequirement(name="BEARER", scopes=["ADMIN"]),
+    security=SecurityRequirement(name="openid", scopes=["openid"]),
 )
 
 @OpenAPIDefinition(
@@ -4868,7 +4868,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 @OpenAPIInclude(
         classes = [EnvironmentEndpoint::class],
         tags = [Tag(name = "Management")],
-        security = [SecurityRequirement(name = "BEARER", scopes = ["ADMIN"])]
+        security = [SecurityRequirement(name = "openid", scopes = ["openid"])]
 )
 
 @OpenAPIDefinition(
@@ -4920,7 +4920,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 @OpenAPIInclude(
         classes = EnvironmentEndpoint,
         tags = @Tag(name = "Management"),
-        security = @SecurityRequirement(name = "BEARER", scopes = ["ADMIN"])
+        security = @SecurityRequirement(name = "openid", scopes = ["openid"])
 )
 
 @OpenAPIDefinition(
