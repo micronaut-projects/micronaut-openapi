@@ -45,6 +45,9 @@ paths:
 [.lang-java.lang-kotlin]
 Notice how the javadoc comments are used to fill out the description of the API.
 
+[.multi-language-text.lang-scala]
+Notice how the Scaladoc comments are used to fill out the description of the API.
+
 [.lang-python]
 Notice how the docstring of the method is used to fill out the description of the API: it is read like a javadoc comment, so the `@param` and `@return` tags document the parameters and the response.
 
