@@ -4,6 +4,9 @@ dependency:micronaut-management[scope="annotationProcessor", groupId="io.microna
 
 dependency:micronaut-management[scope="implementation", groupId="io.micronaut"]
 
+[.lang-typescript]
+NOTE: For TypeScript, put `micronaut-management` on the classpath of the TypeScript compile tool instead of the annotation processor path, see https://docs.micronaut.io/latest/guide/#tsBuilding[Building an Application].
+
 and declare them in the <<propertiesFileConfiguration, openapi.properties>> file:
 
 [source,properties]

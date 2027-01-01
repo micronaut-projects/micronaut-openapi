@@ -16,7 +16,7 @@ class OpenApiFinishCompilationSpec extends AbstractOpenApiTypeElementSpec {
     }
 
     void "the finish that follows finishCompilation releases the compilation's state and keeps the document"() {
-        given: 'a compilation that leaves its schema names and extra schemas in static fields'
+        given: 'the document of a compilation, and the state of it that is kept in static fields'
         buildBeanDefinition('test.MyBean', '''
 package test;
 
@@ -48,6 +48,9 @@ class Owner {
 class MyBean {}
 ''')
         def document = Utils.testReference
+        // Micronaut 5.3.0 and later have released this state by now, earlier versions have not
+        SchemaDefinitionUtils.schemaNameToClassNameMap.put('Pet', 'test.Pet')
+        OpenApiExtraSchemaVisitor.extraSchemas.put('Owner', document.components.schemas.Owner)
         def visitor = new OpenApiApplicationVisitor()
         // a disabled OpenAPI returns before the document is written again, so only the release is left to run
         def context = Stub(VisitorContext) {

@@ -14,3 +14,6 @@ Using `@AccessorsStyle` will tell Micronaut how to access getters and setters an
 
 [.lang-python]
 Python classes expose their attributes directly, so no accessor style needs to be configured: the schema is generated from the attributes of the introspected class.
+
+[.lang-typescript]
+TypeScript classes expose their properties directly, so no accessor style needs to be configured: the schema is generated from the properties of the introspected class.

@@ -32,3 +32,6 @@ snippet::io.micronaut.configuration.openapi.docs.config.Application[tags="import
 NOTE: The `application.yml` file is parsed at compile time, so the YAML parser has to be available to the annotation processor:
 
 dependency:snakeyaml[groupId="org.yaml", scope="annotationProcessor"]
+
+[.lang-typescript]
+NOTE: For TypeScript, put `snakeyaml` on the classpath of the TypeScript compile tool instead, see https://docs.micronaut.io/latest/guide/#tsBuilding[Building an Application].
